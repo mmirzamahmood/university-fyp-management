@@ -178,6 +178,17 @@ public sealed class SqlServerWorkflowTests
         Assert.Equal(85.00m, postResults[0].GetProperty("finalScoreOutOf100").GetDecimal());
         Assert.Equal(0, postResults[0].GetProperty("evaluatorScores").GetArrayLength());
 
+        // Report endpoints (JSON + CSV)
+        using (var statusReport = await coordClient.GetAsync("/api/v1/reports/project-status"))
+        {
+            Assert.Equal(HttpStatusCode.OK, statusReport.StatusCode);
+        }
+
+        using (var workloadReport = await coordClient.GetAsync("/api/v1/reports/supervisor-workload"))
+        {
+            Assert.Equal(HttpStatusCode.OK, workloadReport.StatusCode);
+        }
+
         // CSV report endpoint returns text/csv
         using (var csvResp = await coordClient.GetAsync("/api/v1/reports/evaluations?format=csv"))
         {

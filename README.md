@@ -104,6 +104,20 @@ university-fyp-management/
    npm run dev
    ```
 
+## Screenshots (Synthetic Demo Data)
+
+| Sign In | Coordinator Dashboard |
+| :---: | :---: |
+| ![Sign In](docs/screenshots/01-login.png) | ![Dashboard](docs/screenshots/02-dashboard.png) |
+
+| Projects & Groups | Project Detail |
+| :---: | :---: |
+| ![Projects & Groups](docs/screenshots/03-projects-groups.png) | ![Project Detail](docs/screenshots/04-project-detail.png) |
+
+| Evaluations & Grading | Reports & Audit Trail |
+| :---: | :---: |
+| ![Evaluations](docs/screenshots/05-evaluations.png) | ![Reports & Audit](docs/screenshots/06-reports-audit.png) |
+
 ## Demo Credentials Policy
 
 All future seed accounts and credentials will be synthetic and strictly for local/demo environments. Never reuse real institutional accounts or passwords.

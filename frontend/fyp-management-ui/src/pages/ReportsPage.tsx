@@ -71,7 +71,7 @@ export function ReportsPage() {
                 </button>
               </div>
               <div className="table-wrap">
-                <table className="data-table">
+                <table className="data-table data-table--compact">
                   <thead><tr><th>Status</th><th>Count</th></tr></thead>
                   <tbody>
                     {statusRows.map((r) => <tr key={r.status}><td>{r.status}</td><td className="mono">{r.count}</td></tr>)}
@@ -88,7 +88,7 @@ export function ReportsPage() {
                 </button>
               </div>
               <div className="table-wrap">
-                <table className="data-table">
+                <table className="data-table data-table--compact">
                   <thead><tr><th>Supervisor</th><th>Load</th><th>Status</th></tr></thead>
                   <tbody>
                     {workloadRows.map((r) => (
