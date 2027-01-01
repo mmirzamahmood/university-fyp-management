@@ -25,6 +25,25 @@ public enum GroupStatus
 }
 
 /// <summary>
+/// Membership state of a student within a project group.
+/// </summary>
+public enum GroupMembershipStatus
+{
+    Active = 1,
+    Left = 2,
+    Removed = 3
+}
+
+/// <summary>
+/// Direction of a group invitation or join request.
+/// </summary>
+public enum GroupInvitationDirection
+{
+    Invite = 0,
+    JoinRequest = 1
+}
+
+/// <summary>
 /// Status for a group invitation or join request (SRS v1.1 Appendix A).
 /// </summary>
 public enum GroupInvitationStatus
@@ -48,7 +67,18 @@ public enum ProjectStatus
     Approved = 4,
     Active = 5,
     Completed = 6,
-    Cancelled = 7
+    Cancelled = 7,
+    Rejected = 8
+}
+
+/// <summary>
+/// Decision recorded on a proposal version review.
+/// </summary>
+public enum ProposalReviewDecision
+{
+    Approved = 0,
+    Rejected = 1,
+    RevisionRequired = 2
 }
 
 /// <summary>
@@ -74,6 +104,16 @@ public enum MilestoneStatus
 }
 
 /// <summary>
+/// Review status of an individual progress submission.
+/// </summary>
+public enum ProgressReviewStatus
+{
+    Pending = 0,
+    Approved = 1,
+    ChangesRequested = 2
+}
+
+/// <summary>
 /// Lifecycle status for an evaluation event (SRS v1.1 Appendix A).
 /// </summary>
 public enum EvaluationEventStatus
@@ -87,6 +127,15 @@ public enum EvaluationEventStatus
 }
 
 /// <summary>
+/// Score aggregation policy for an evaluation event.
+/// </summary>
+public enum EvaluationAggregationPolicy
+{
+    CriterionAverageWeighted = 0,
+    EvaluatorTotalAverage = 1
+}
+
+/// <summary>
 /// Submission state for an individual evaluation score (SRS v1.1 Appendix A).
 /// </summary>
 public enum EvaluationScoreStatus
@@ -94,4 +143,14 @@ public enum EvaluationScoreStatus
     Draft = 0,
     Submitted = 1,
     Moderated = 2
+}
+
+/// <summary>
+/// Outcome status recorded on an immutable audit entry.
+/// </summary>
+public enum AuditOutcome
+{
+    Succeeded = 0,
+    Denied = 1,
+    Failed = 2
 }

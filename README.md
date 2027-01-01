@@ -6,8 +6,8 @@ A role-based academic web application for managing the full undergraduate Final 
 
 ## Status
 
-**Current phase:** Phase 1 — Foundation (backend solution shell, React/Vite UI shell, Docker Compose, and CI pipeline).  
-See the full [System Development Specification (v1.1)](docs/requirements/srs.md).
+**Current phase:** **v1.0.0 Complete (Phases 1–7)** — full backend API (30 entities, EF Core migrations, Identity cookie + CSRF auth, 6 roles, proposals, allocation, milestones, secure documents, evaluations, notifications, CSV reports, audit logs), connected React + TypeScript UI, Docker Compose, and SQL Server 2022 CI pipeline.  
+See the full [System Development Specification (v1.1)](docs/requirements/srs.md), [Architecture Overview](docs/architecture/overview.md), [Database Guide](docs/database/README.md), [API Guide](docs/api/README.md), and [User Guide](docs/user-guide/README.md).
 
 ## Planned Technology Stack
 

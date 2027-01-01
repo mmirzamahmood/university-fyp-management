@@ -36,6 +36,8 @@ services:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
       ASPNETCORE_URLS: http://+:8080
       ConnectionStrings__DefaultConnection: Server=db,1433;Database=FypManagementDev;User Id=sa;Password=${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env before starting docker compose};TrustServerCertificate=True;
+      Database__AutoMigrateAndSeed: ${Database__AutoMigrateAndSeed:-true}
+      Seed__DemoPassword: ${Seed__DemoPassword:-DemoPassword!2027}
       Cors__AllowedOrigins: ${Cors__AllowedOrigins:-http://localhost:5173}
       FileStorage__Provider: ${FileStorage__Provider:-Local}
       FileStorage__LocalRootPath: /app/private-uploads
