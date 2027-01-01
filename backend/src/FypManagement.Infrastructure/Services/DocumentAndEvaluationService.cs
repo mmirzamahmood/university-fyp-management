@@ -459,8 +459,12 @@ public sealed class DocumentAndEvaluationService(
         var isDeptWide = currentUser.IsInAnyRole(SystemRoles.FypCoordinator, SystemRoles.HodAdmin);
         var isAssignedEvaluator = await db.EvaluationAssignments.AsNoTracking()
             .AnyAsync(a => a.ProjectId == projectId && a.EvaluatorUserId == userId, cancellationToken);
-        var isStudentMember = await db.StudentProfiles.AsNoTracking()
-            .AnyAsync(s => s.UserId == userId && project.Group!.Members.Any(m => m.StudentId == s.Id && m.MembershipStatus == GroupMembershipStatus.Active), cancellationToken);
+        var activeMemberIds = project.Group!.Members
+            .Where(m => m.MembershipStatus == GroupMembershipStatus.Active)
+            .Select(m => m.StudentId)
+            .ToArray();
+        var isStudentMember = activeMemberIds.Length > 0 && await db.StudentProfiles.AsNoTracking()
+            .AnyAsync(s => s.UserId == userId && activeMemberIds.Contains(s.Id), cancellationToken);
 
         if (!isDeptWide && !isAssignedEvaluator && !isStudentMember)
         {
@@ -564,15 +568,23 @@ public sealed class DocumentAndEvaluationService(
 
         var userId = currentUser.UserId ?? throw new UnauthorizedAccessAppException();
 
-        var isMember = await db.StudentProfiles.AsNoTracking()
-            .AnyAsync(s => s.UserId == userId && project.Group!.Members.Any(m => m.StudentId == s.Id && m.MembershipStatus == GroupMembershipStatus.Active), cancellationToken);
+        var activeMemberIds = project.Group!.Members
+            .Where(m => m.MembershipStatus == GroupMembershipStatus.Active)
+            .Select(m => m.StudentId)
+            .ToArray();
+        var isMember = activeMemberIds.Length > 0 && await db.StudentProfiles.AsNoTracking()
+            .AnyAsync(s => s.UserId == userId && activeMemberIds.Contains(s.Id), cancellationToken);
         if (isMember)
         {
             return;
         }
 
-        var isSup = await db.SupervisorProfiles.AsNoTracking()
-            .AnyAsync(s => s.UserId == userId && project.SupervisorAllocations.Any(a => a.SupervisorProfileId == s.Id && a.IsActive), cancellationToken);
+        var activeSupervisorIds = project.SupervisorAllocations
+            .Where(a => a.IsActive)
+            .Select(a => a.SupervisorProfileId)
+            .ToArray();
+        var isSup = activeSupervisorIds.Length > 0 && await db.SupervisorProfiles.AsNoTracking()
+            .AnyAsync(s => s.UserId == userId && activeSupervisorIds.Contains(s.Id), cancellationToken);
         if (isSup)
         {
             return;

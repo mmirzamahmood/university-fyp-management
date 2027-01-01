@@ -471,15 +471,23 @@ public sealed class SupervisorAndMilestoneService(
         }
 
         var userId = currentUser.UserId ?? throw new UnauthorizedAccessAppException();
-        var isStudent = await db.StudentProfiles.AsNoTracking()
-            .AnyAsync(s => s.UserId == userId && project.Group!.Members.Any(m => m.StudentId == s.Id && m.MembershipStatus == GroupMembershipStatus.Active), cancellationToken);
+        var activeMemberIds = project.Group!.Members
+            .Where(m => m.MembershipStatus == GroupMembershipStatus.Active)
+            .Select(m => m.StudentId)
+            .ToArray();
+        var isStudent = activeMemberIds.Length > 0 && await db.StudentProfiles.AsNoTracking()
+            .AnyAsync(s => s.UserId == userId && activeMemberIds.Contains(s.Id), cancellationToken);
         if (isStudent)
         {
             return;
         }
 
-        var isSupervisor = await db.SupervisorProfiles.AsNoTracking()
-            .AnyAsync(s => s.UserId == userId && project.SupervisorAllocations.Any(a => a.SupervisorProfileId == s.Id && a.IsActive), cancellationToken);
+        var activeSupervisorIds = project.SupervisorAllocations
+            .Where(a => a.IsActive)
+            .Select(a => a.SupervisorProfileId)
+            .ToArray();
+        var isSupervisor = activeSupervisorIds.Length > 0 && await db.SupervisorProfiles.AsNoTracking()
+            .AnyAsync(s => s.UserId == userId && activeSupervisorIds.Contains(s.Id), cancellationToken);
         if (isSupervisor)
         {
             return;
