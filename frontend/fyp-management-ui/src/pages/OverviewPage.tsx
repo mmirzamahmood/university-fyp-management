@@ -71,7 +71,7 @@ export function OverviewPage() {
     <>
       <header className="page-header">
         <h1 className="page-title">
-          {user ? `${user.fullName} — ${dashboard?.primaryRole ?? user.roles[0]} Dashboard` : 'University FYP & Project Management System'}
+          {user ? `${user.fullName} — ${dashboard?.primaryRole ?? user.roles[0]} Dashboard` : 'ProMent — University FYP & Project Management System'}
         </h1>
         <p className="page-description">
           {user

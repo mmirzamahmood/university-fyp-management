@@ -66,9 +66,9 @@ export function AppShell({ children }: AppShellProps) {
         aria-label="Primary navigation"
       >
         <div className="sidebar-brand">
-          <span className="brand-code">FYPMS • v1.0</span>
-          <p className="brand-title">FYP Management</p>
-          <p className="brand-subtitle">Department Lifecycle Workspace</p>
+          <span className="brand-code">ProMent • v1.0</span>
+          <p className="brand-title">ProMent</p>
+          <p className="brand-subtitle">Department FYP Workspace</p>
         </div>
 
         <nav className="sidebar-nav" aria-label="Workspace modules">
@@ -135,7 +135,7 @@ export function AppShell({ children }: AppShellProps) {
             </button>
 
             <nav className="breadcrumb" aria-label="Breadcrumb">
-              <span>FYPMS</span>
+              <span>ProMent</span>
               <span aria-hidden="true">/</span>
               <span className="breadcrumb-current" aria-current="page">
                 {currentLabel}
@@ -161,7 +161,7 @@ export function AppShell({ children }: AppShellProps) {
         </main>
 
         <footer className="app-footer">
-          <span>University FYP &amp; Project Management System (FYPMS)</span>
+          <span>ProMent — University FYP &amp; Project Management System</span>
           <span>Specification baseline: SRS v1.1 • MIT License</span>
         </footer>
       </div>

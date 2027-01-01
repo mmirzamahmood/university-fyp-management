@@ -85,7 +85,7 @@ public sealed class AuthAndAdminService(
         }
 
         var token = await userManager.GeneratePasswordResetTokenAsync(user);
-        await notificationSender.SendAsync(user.Email!, "FYPMS Password Reset", $"Use this single-use token to reset your password: {token}", cancellationToken);
+        await notificationSender.SendAsync(user.Email!, "ProMent Password Reset", $"Use this single-use token to reset your password: {token}", cancellationToken);
 
         audit.Add("auth.password_reset_requested", "User", user.Id.ToString(), AuditOutcome.Succeeded, "Password reset token issued.", user.Id);
         await db.SaveChangesAsync(cancellationToken);
