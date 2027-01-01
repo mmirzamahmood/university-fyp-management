@@ -6,7 +6,7 @@ A role-based academic web application for managing the full undergraduate Final 
 
 ## Status
 
-**Current phase:** Phase 0/1 — Specification baseline (`v1.1`) and repository foundation.  
+**Current phase:** Phase 1 — Foundation (backend solution shell, React/Vite UI shell, Docker Compose, and CI pipeline).  
 See the full [System Development Specification (v1.1)](docs/requirements/srs.md).
 
 ## Planned Technology Stack
@@ -14,7 +14,7 @@ See the full [System Development Specification (v1.1)](docs/requirements/srs.md)
 | Layer | Technology |
 | :--- | :--- |
 | **Frontend** | React + TypeScript + Vite |
-| **Backend API** | ASP.NET Core Web API (pinned LTS) |
+| **Backend API** | ASP.NET Core Web API (.NET 10 LTS, pinned via `global.json`) |
 | **Architecture** | Modular monolith with Clean Architecture layering |
 | **Data** | EF Core + SQL Server |
 | **Auth** | ASP.NET Core Identity (`HttpOnly` + `Secure` + `SameSite=Lax` cookies + CSRF protection) |
@@ -36,6 +36,8 @@ See the full [System Development Specification (v1.1)](docs/requirements/srs.md)
 university-fyp-management/
 ├── backend/
 │   ├── FypManagement.sln
+│   ├── Directory.Build.props
+│   ├── .editorconfig
 │   ├── src/
 │   │   ├── FypManagement.Api/
 │   │   ├── FypManagement.Application/
@@ -60,8 +62,12 @@ university-fyp-management/
 │   ├── ISSUE_TEMPLATE/
 │   ├── pull_request_template.md
 │   └── workflows/
+│       └── ci.yml
+├── global.json
+├── .nvmrc
 ├── .env.example
 ├── .gitignore
+├── docker-compose.yml
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md
 ├── LICENSE
@@ -74,11 +80,29 @@ university-fyp-management/
 - [Contributing Guidelines](CONTRIBUTING.md)
 - [Changelog](CHANGELOG.md)
 
-## Quick Start (Coming in Phase 1)
+## Quick Start (Phase 1 Foundation)
 
-1. Copy `.env.example` to `.env` and fill in local-only placeholder values.
-2. Start local services once `docker-compose.yml`, `backend/`, and `frontend/` are scaffolded.
-3. Seed synthetic demo data (documented under `database/seed/`).
+1. Copy `.env.example` to `.env` and set a strong local-only `MSSQL_SA_PASSWORD`.
+2. Run the full stack with Docker Compose:
+   ```bash
+   docker compose up --build
+   ```
+   - Frontend: `http://localhost:5173`
+   - Backend API: `http://localhost:5080/api/v1/system/info`
+   - Health checks: `http://localhost:5080/health/live` and `http://localhost:5080/health/ready`
+3. Or run services and checks locally:
+   ```bash
+   # Backend (.NET 10 SDK)
+   dotnet build backend/FypManagement.sln --configuration Release
+   dotnet test backend/FypManagement.sln --configuration Release
+   dotnet run --project backend/src/FypManagement.Api
+
+   # Frontend (Node 22 LTS)
+   cd frontend/fyp-management-ui
+   npm ci
+   npm run lint && npm run typecheck && npm run test && npm run build
+   npm run dev
+   ```
 
 ## Demo Credentials Policy
 

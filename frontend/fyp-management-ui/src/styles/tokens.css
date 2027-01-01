@@ -1,0 +1,55 @@
+:root {
+  /* Palette — Institutional academic light theme */
+  --color-canvas: #f4f6f8;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #edf1f5;
+  --color-sidebar: #10243a;
+  --color-sidebar-hover: #1a3552;
+  --color-sidebar-active: #1f4469;
+  --color-sidebar-text: #dce6f1;
+  --color-sidebar-muted: #9ab0c7;
+
+  --color-ink: #112233;
+  --color-ink-secondary: #435568;
+  --color-ink-muted: #5d6f82;
+
+  --color-border: #d7dfe7;
+  --color-border-strong: #b8c5d3;
+
+  --color-primary: #0b6b78;
+  --color-primary-hover: #085560;
+  --color-primary-soft: #e6f3f5;
+
+  --color-success: #166534;
+  --color-success-bg: #dcfce7;
+  --color-warning: #8a4b08;
+  --color-warning-bg: #fef3c7;
+  --color-danger: #991b1b;
+  --color-danger-bg: #fee2e2;
+  --color-info: #1d4e89;
+  --color-info-bg: #e0edfa;
+
+  /* Typography */
+  --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  /* Shape & depth */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --shadow-sm: 0 1px 2px rgba(16, 36, 58, 0.06);
+  --shadow-md: 0 4px 12px rgba(16, 36, 58, 0.08);
+
+  /* Layout */
+  --sidebar-width: 260px;
+  --focus-ring: 0 0 0 3px rgba(11, 107, 120, 0.35);
+}

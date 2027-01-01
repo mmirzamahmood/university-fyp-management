@@ -1,0 +1,114 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (.NET 10)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET from global.json
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Restore NuGet packages
+        run: dotnet restore FypManagement.sln
+
+      - name: Verify formatting
+        run: dotnet format FypManagement.sln --verify-no-changes --no-restore
+
+      - name: Build solution (Release)
+        run: dotnet build FypManagement.sln --configuration Release --no-restore
+
+      - name: Run unit and integration tests
+        run: >-
+          dotnet test FypManagement.sln
+          --configuration Release
+          --no-build
+          --verbosity normal
+          --logger trx
+          --results-directory TestResults
+
+      - name: Audit NuGet dependencies
+        run: dotnet list FypManagement.sln package --vulnerable --include-transitive
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-results
+          path: backend/TestResults/**/*.trx
+          if-no-files-found: ignore
+
+  frontend:
+    name: Frontend (React + TypeScript + Vite)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend/fyp-management-ui
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js from .nvmrc
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: frontend/fyp-management-ui/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Run component tests
+        run: npm run test
+
+      - name: Build production bundle
+        run: npm run build
+
+      - name: Audit npm dependencies (high/critical)
+        run: npm audit --audit-level=high
+
+  docker:
+    name: Containers & Compose Validation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate docker-compose.yml
+        run: docker compose --env-file .env.example config --quiet
+
+      - name: Build API container image
+        run: docker build -f backend/src/FypManagement.Api/Dockerfile backend
+
+      - name: Build Frontend container image
+        run: docker build -f frontend/fyp-management-ui/Dockerfile frontend/fyp-management-ui
