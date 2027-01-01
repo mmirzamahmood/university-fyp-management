@@ -1,0 +1,78 @@
+name: fypms
+
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-CU27-ubuntu-22.04
+    container_name: fypms-db
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Developer"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env before starting docker compose}
+    ports:
+      - "127.0.0.1:1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "/opt/mssql-tools18/bin/sqlcmd -S 127.0.0.1 -U sa -P \"$${MSSQL_SA_PASSWORD}\" -C -Q \"SELECT 1\" || exit 1",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 25s
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: src/FypManagement.Api/Dockerfile
+    container_name: fypms-api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__DefaultConnection: Server=db,1433;Database=FypManagementDev;User Id=sa;Password=${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env before starting docker compose};TrustServerCertificate=True;
+      Cors__AllowedOrigins: ${Cors__AllowedOrigins:-http://localhost:5173}
+      FileStorage__Provider: ${FileStorage__Provider:-Local}
+      FileStorage__LocalRootPath: /app/private-uploads
+      FileStorage__MaxFileSizeBytes: ${FileStorage__MaxFileSizeBytes:-10485760}
+      Email__Provider: ${Email__Provider:-ConsoleLog}
+    ports:
+      - "127.0.0.1:5080:8080"
+    volumes:
+      - private_uploads:/app/private-uploads
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/health/live || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./frontend/fyp-management-ui
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:5080/api/v1}
+    container_name: fypms-web
+    depends_on:
+      api:
+        condition: service_started
+    ports:
+      - "127.0.0.1:5173:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/healthz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+
+volumes:
+  sqlserver_data:
+  private_uploads:
