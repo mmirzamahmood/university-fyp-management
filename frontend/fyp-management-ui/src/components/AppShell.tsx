@@ -1,23 +1,15 @@
 import { useState, type ReactNode } from 'react'
-import { NavLink, useLocation } from 'react-router-dom'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
 
 interface NavItem {
   to: string
   label: string
-  phase?: string
+  show?: boolean
 }
 
-const NAV_ITEMS: NavItem[] = [
-  { to: '/', label: 'System Overview' },
-  { to: '/projects', label: 'Projects & Groups', phase: 'P3–4' },
-  { to: '/proposals', label: 'Proposals', phase: 'P3' },
-  { to: '/evaluations', label: 'Evaluations', phase: 'P5' },
-  { to: '/reports', label: 'Reports & Audit', phase: 'P6' },
-  { to: '/admin', label: 'Administration', phase: 'P2' },
-]
-
 const PAGE_LABELS: Record<string, string> = {
-  '/': 'System Overview',
+  '/': 'Dashboard',
   '/projects': 'Projects & Groups',
   '/proposals': 'Proposals',
   '/evaluations': 'Evaluations',
@@ -33,9 +25,28 @@ interface AppShellProps {
 export function AppShell({ children }: AppShellProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const location = useLocation()
-  const currentLabel = PAGE_LABELS[location.pathname] ?? 'Not Found'
+  const navigate = useNavigate()
+  const { user, logout, hasRole } = useAuth()
+
+  const currentLabel = location.pathname.startsWith('/projects/')
+    ? 'Project Detail'
+    : PAGE_LABELS[location.pathname] ?? 'Not Found'
 
   const closeMenu = () => setMenuOpen(false)
+
+  const handleLogout = async () => {
+    await logout()
+    navigate('/login')
+  }
+
+  const navItems: NavItem[] = [
+    { to: '/', label: user ? 'Dashboard' : 'System Overview', show: true },
+    { to: '/projects', label: 'Projects & Groups', show: true },
+    { to: '/proposals', label: 'Proposals', show: true },
+    { to: '/evaluations', label: 'Evaluations', show: !user || hasRole('FypCoordinator', 'HodAdmin', 'PanelEvaluator') },
+    { to: '/reports', label: 'Reports & Audit', show: !user || hasRole('FypCoordinator', 'HodAdmin', 'SystemAdmin') },
+    { to: '/admin', label: 'Administration', show: !user || hasRole('SystemAdmin', 'FypCoordinator', 'HodAdmin') },
+  ]
 
   return (
     <div className="app-layout">
@@ -55,51 +66,59 @@ export function AppShell({ children }: AppShellProps) {
         aria-label="Primary navigation"
       >
         <div className="sidebar-brand">
-          <span className="brand-code">FYPMS • v1.1 SRS</span>
+          <span className="brand-code">FYPMS • v1.0</span>
           <p className="brand-title">FYP Management</p>
           <p className="brand-subtitle">Department Lifecycle Workspace</p>
         </div>
 
         <nav className="sidebar-nav" aria-label="Workspace modules">
           <span className="nav-section-label">Workspace</span>
-          {NAV_ITEMS.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.to === '/'}
-              className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
-              onClick={closeMenu}
-            >
-              <span>{item.label}</span>
-              {item.phase ? <span className="nav-link-phase">{item.phase}</span> : null}
-            </NavLink>
-          ))}
+          {navItems
+            .filter((item) => item.show)
+            .map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.to === '/'}
+                className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
+                onClick={closeMenu}
+              >
+                <span>{item.label}</span>
+              </NavLink>
+            ))}
 
-          <span className="nav-section-label">Account</span>
-          <NavLink
-            to="/login"
-            className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
-            onClick={closeMenu}
-          >
-            <span>Sign In</span>
-            <span className="nav-link-phase">P2</span>
-          </NavLink>
+          {!user && (
+            <>
+              <span className="nav-section-label">Account</span>
+              <NavLink
+                to="/login"
+                className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
+                onClick={closeMenu}
+              >
+                <span>Sign In</span>
+              </NavLink>
+            </>
+          )}
         </nav>
 
         <div className="sidebar-footer">
-          <div>
-            Phase 1 Foundation Shell
-          </div>
-          <div>
-            API contract: <code>/api/v1</code>
-          </div>
+          {user ? (
+            <div>
+              <div style={{ color: '#fff', fontWeight: 600 }}>{user.fullName}</div>
+              <div>{user.roles.join(', ')}</div>
+            </div>
+          ) : (
+            <div>
+              <div>API contract: <code>/api/v1</code></div>
+            </div>
+          )}
         </div>
       </aside>
 
       <div className="app-main-column">
         <div className="demo-banner" role="note">
           <span>
-            Non-production development shell — synthetic demo data only (SRS v1.1 §10.3).
+            Non-production demo environment — synthetic data only (SRS v1.1 §10.3).
           </span>
         </div>
 
@@ -125,9 +144,15 @@ export function AppShell({ children }: AppShellProps) {
           </div>
 
           <div className="topbar-actions">
-            <NavLink to="/login" className="btn btn-secondary">
-              Sign In
-            </NavLink>
+            {user ? (
+              <button type="button" className="btn btn-secondary" onClick={() => void handleLogout()}>
+                Sign Out
+              </button>
+            ) : (
+              <NavLink to="/login" className="btn btn-secondary">
+                Sign In
+              </NavLink>
+            )}
           </div>
         </header>
 

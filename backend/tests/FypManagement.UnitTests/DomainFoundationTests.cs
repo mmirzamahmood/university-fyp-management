@@ -46,7 +46,8 @@ public sealed class DomainFoundationTests
                 "Approved",
                 "Active",
                 "Completed",
-                "Cancelled"
+                "Cancelled",
+                "Rejected"
             ],
             names);
     }

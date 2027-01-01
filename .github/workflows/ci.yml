@@ -16,11 +16,30 @@ concurrency:
 
 jobs:
   backend:
-    name: Backend (.NET 10)
+    name: Backend (.NET 10 + SQL Server 2022)
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: backend
+
+    services:
+      mssql:
+        image: mcr.microsoft.com/mssql/server:2022-CU27-ubuntu-22.04
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_PID: "Developer"
+          MSSQL_SA_PASSWORD: "CiSqlPassword!2027"
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -S 127.0.0.1 -U sa -P 'CiSqlPassword!2027' -C -Q 'SELECT 1'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+          --health-start-period 20s
+
+    env:
+      TEST_SQL_CONNECTION: "Server=127.0.0.1,1433;Database=FypManagementCiTest;User Id=sa;Password=CiSqlPassword!2027;TrustServerCertificate=True;"
 
     steps:
       - name: Checkout repository
@@ -40,7 +59,7 @@ jobs:
       - name: Build solution (Release)
         run: dotnet build FypManagement.sln --configuration Release --no-restore
 
-      - name: Run unit and integration tests
+      - name: Run unit and SQL Server integration tests
         run: >-
           dotnet test FypManagement.sln
           --configuration Release

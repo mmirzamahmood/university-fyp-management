@@ -40,16 +40,17 @@ public sealed class ApiFoundationTests(WebApplicationFactory<Program> factory)
         const string sentinelSecret = "SuperSecretSentinelValue_DoNotLeak!";
         using var secretFactory = _factory.WithWebHostBuilder(builder =>
         {
-            builder.UseSetting("ConnectionStrings:DefaultConnection", $"Server=localhost;Password={sentinelSecret};");
+            builder.UseSetting("ConnectionStrings:DefaultConnection", $"Server=127.0.0.1,1439;Password={sentinelSecret};Connect Timeout=2;");
         });
 
         using var client = secretFactory.CreateClient();
         using var response = await client.GetAsync("/health/ready");
         var body = await response.Content.ReadAsStringAsync();
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
         Assert.DoesNotContain(sentinelSecret, body, StringComparison.Ordinal);
         Assert.Contains("\"databaseConfigured\":true", body, StringComparison.Ordinal);
+        Assert.Contains("\"databaseReachable\":false", body, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -65,7 +66,7 @@ public sealed class ApiFoundationTests(WebApplicationFactory<Program> factory)
         Assert.False(string.IsNullOrWhiteSpace(traceId.GetString()));
 
         var data = json.GetProperty("data");
-        Assert.Equal("0.1.0-foundation", data.GetProperty("version").GetString());
+        Assert.Equal("1.0.0", data.GetProperty("version").GetString());
         Assert.Equal(6, data.GetProperty("roles").GetArrayLength());
     }
 
