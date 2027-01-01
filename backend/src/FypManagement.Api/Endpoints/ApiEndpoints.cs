@@ -40,7 +40,7 @@ public static class ApiEndpoints
                 {
                     HttpOnly = false,
                     SameSite = SameSiteMode.Lax,
-                    Secure = !env.IsDevelopment(),
+                    Secure = !env.IsDevelopment() && !env.IsEnvironment("Testing"),
                     IsEssential = true
                 });
             return Results.Ok(new ApiResponse<object>(new { headerName = CsrfProtectionMiddleware.HeaderName, token = tokens.RequestToken }, ctx.TraceIdentifier));
@@ -57,7 +57,7 @@ public static class ApiEndpoints
                 {
                     HttpOnly = false,
                     SameSite = SameSiteMode.Lax,
-                    Secure = !env.IsDevelopment(),
+                    Secure = !env.IsDevelopment() && !env.IsEnvironment("Testing"),
                     IsEssential = true
                 });
             return Results.Ok(new ApiResponse<CurrentUserDto>(user, ctx.TraceIdentifier));

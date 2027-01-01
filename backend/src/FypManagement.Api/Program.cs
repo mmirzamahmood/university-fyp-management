@@ -24,6 +24,8 @@ builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 
+var allowHttpLocalCookies = builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Testing");
+
 // Cookie-based SPA authentication + CSRF antiforgery (SRS v1.1 §6.5, §10.1)
 builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme)
     .AddIdentityCookies(cookies =>
@@ -33,7 +35,7 @@ builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme)
             options.Cookie.Name = "FYPMS.Auth";
             options.Cookie.HttpOnly = true;
             options.Cookie.SameSite = SameSiteMode.Lax;
-            options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+            options.Cookie.SecurePolicy = allowHttpLocalCookies
                 ? CookieSecurePolicy.SameAsRequest
                 : CookieSecurePolicy.Always;
             options.ExpireTimeSpan = TimeSpan.FromHours(8);
@@ -58,7 +60,7 @@ builder.Services.AddAntiforgery(options =>
     options.Cookie.Name = "FYPMS.Antiforgery";
     options.Cookie.HttpOnly = true;
     options.Cookie.SameSite = SameSiteMode.Lax;
-    options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+    options.Cookie.SecurePolicy = allowHttpLocalCookies
         ? CookieSecurePolicy.SameAsRequest
         : CookieSecurePolicy.Always;
 });
