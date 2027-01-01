@@ -142,10 +142,14 @@ public sealed class NotificationAndReportService(
         }
 
         var visibleProjectIds = await projectsQuery.Select(p => p.Id).ToListAsync(cancellationToken);
-        var byStatus = await projectsQuery
+        var byStatusRaw = await projectsQuery
             .GroupBy(p => p.Status)
-            .Select(g => new ProjectStatusCountDto(g.Key.ToString(), g.Count()))
+            .Select(g => new { Status = g.Key, Count = g.Count() })
             .ToListAsync(cancellationToken);
+        var byStatus = byStatusRaw
+            .Select(g => new ProjectStatusCountDto(g.Status.ToString(), g.Count))
+            .OrderBy(r => r.Status)
+            .ToList();
 
         var pendingProposals = isDeptWide
             ? await db.Projects.AsNoTracking().CountAsync(p => p.Status == ProjectStatus.ProposalSubmitted || p.Status == ProjectStatus.UnderReview, cancellationToken)
@@ -178,10 +182,14 @@ public sealed class NotificationAndReportService(
         audit.Add("report.project_status_viewed", "Report", cycleId?.ToString() ?? "all", AuditOutcome.Succeeded, "Viewed project status report");
         await db.SaveChangesAsync(cancellationToken);
 
-        return await q.GroupBy(p => p.Status)
-            .Select(g => new ProjectStatusCountDto(g.Key.ToString(), g.Count()))
-            .OrderBy(r => r.Status)
+        var grouped = await q.GroupBy(p => p.Status)
+            .Select(g => new { Status = g.Key, Count = g.Count() })
             .ToListAsync(cancellationToken);
+
+        return grouped
+            .Select(g => new ProjectStatusCountDto(g.Status.ToString(), g.Count))
+            .OrderBy(r => r.Status)
+            .ToList();
     }
 
     public async Task<IReadOnlyList<SupervisorWorkloadReportRowDto>> GetSupervisorWorkloadReportAsync(Guid? departmentId, CancellationToken cancellationToken = default)

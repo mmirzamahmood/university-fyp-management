@@ -399,6 +399,11 @@ textarea {
   gap: var(--space-4);
 }
 
+.grid-2 > .surface,
+.grid-3 > .surface {
+  margin-top: 0;
+}
+
 .meta-list {
   display: grid;
   grid-template-columns: max-content 1fr;
@@ -438,6 +443,14 @@ textarea {
   border-collapse: collapse;
   font-size: 0.9rem;
   min-width: 560px;
+}
+
+.data-table--compact {
+  min-width: 0;
+}
+
+.data-table td.mono {
+  white-space: nowrap;
 }
 
 .data-table th,
@@ -500,15 +513,20 @@ textarea {
   color: var(--color-ink);
 }
 
-.field input {
+.field input,
+.field select,
+.field textarea {
   padding: 0.55rem 0.75rem;
+  min-height: 2.5rem;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
   background: var(--color-surface);
   color: var(--color-ink);
 }
 
-.field input:focus {
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
   border-color: var(--color-primary);
 }
 
