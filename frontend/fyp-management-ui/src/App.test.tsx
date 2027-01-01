@@ -25,7 +25,7 @@ function mockFetchUnauthenticated(systemInfoOk: boolean) {
       return new Response(
         JSON.stringify({
           data: {
-            name: 'University FYP & Project Management System (FYPMS)',
+            name: 'ProMent — University FYP & Project Management System',
             version: '1.0.0',
             phase: 'All Phases (v1.0.0)',
             environment: 'Development',
@@ -41,7 +41,7 @@ function mockFetchUnauthenticated(systemInfoOk: boolean) {
   })
 }
 
-describe('FYPMS v1.0 Frontend', () => {
+describe('ProMent v1.0 Frontend', () => {
   afterEach(() => {
     vi.restoreAllMocks()
   })
@@ -51,7 +51,7 @@ describe('FYPMS v1.0 Frontend', () => {
     renderAt('/')
 
     expect(screen.getByRole('link', { name: 'Skip to main content' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 1, name: /University FYP/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: /ProMent/i })).toBeInTheDocument()
     expect(screen.getByRole('note')).toHaveTextContent(/Non-production demo environment/i)
 
     await waitFor(() => {

@@ -18,7 +18,7 @@ public static class ApiEndpoints
         api.MapGet("/system/info", (ISystemClock clock, IHostEnvironment env, HttpContext ctx) =>
             Results.Ok(new ApiResponse<SystemInfoResponse>(
                 new SystemInfoResponse(
-                    "University FYP & Project Management System (FYPMS)",
+                    "ProMent — University FYP & Project Management System",
                     "1.0.0",
                     "All Phases (v1.0.0)",
                     env.EnvironmentName,

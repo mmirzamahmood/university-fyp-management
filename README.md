@@ -1,4 +1,4 @@
-# University FYP & Project Management System (FYPMS)
+# ProMent — University FYP & Project Management System
 
 A role-based academic web application for managing the full undergraduate Final Year Project lifecycle — from academic cycle setup and student groups through proposal versioning, supervisor allocation, milestones, secure document management, rubric-based evaluation, and reporting.
 

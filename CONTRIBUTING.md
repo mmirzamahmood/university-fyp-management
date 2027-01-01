@@ -1,6 +1,6 @@
-# Contributing to FYPMS
+# Contributing to ProMent
 
-Thank you for contributing to the University FYP & Project Management System. Please follow these guidelines to keep the repository maintainable, secure, and portfolio-ready.
+Thank you for contributing to ProMent — the University FYP & Project Management System. Please follow these guidelines to keep the repository maintainable, secure, and portfolio-ready.
 
 ## Branching & Workflow
 

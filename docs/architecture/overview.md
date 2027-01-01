@@ -1,6 +1,6 @@
 # Architecture Overview
 
-FYPMS is implemented as a modular monolith following Clean Architecture boundaries defined in [SRS v1.1 §6](../requirements/srs.md#6-solution-architecture-and-technology-decisions).
+ProMent is implemented as a modular monolith following Clean Architecture boundaries defined in [SRS v1.1 §6](../requirements/srs.md#6-solution-architecture-and-technology-decisions).
 
 ## Layer Dependencies
 
