@@ -1,0 +1,68 @@
+## .NET / ASP.NET Core
+bin/
+obj/
+out/
+TestResults/
+coverage/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.nupkg
+*.snupkg
+artifacts/
+project.lock.json
+project.fragment.lock.json
+.vs/
+*.pfx
+*.p12
+*.key
+secrets.json
+appsettings.Local.json
+appsettings.*.Local.json
+
+## Node / React / Vite
+node_modules/
+dist/
+dist-ssr/
+*.local
+.vite/
+playwright-report/
+test-results/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+## Environment & Secrets
+.env
+.env.*
+!.env.example
+
+## Databases & Uploaded Media
+*.mdf
+*.ldf
+*.ndf
+*.bak
+*.db
+*.sqlite
+*.sqlite3
+uploads/
+storage/
+private-uploads/
+
+## Logs & Temp
+logs/
+*.log
+*.tmp
+*.temp
+.DS_Store
+Thumbs.db
+
+## IDEs & Editors
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+*.swo
